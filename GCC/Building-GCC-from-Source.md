@@ -7,6 +7,47 @@ This tutorial walks through compiling the GNU Compiler Collection (GCC) from sou
 > **glibc (or LLVM libc)** lives at the C ABI layer, which is stable enough that different compilers can target it independently. As long as a compiler follows the platform ABI, it can use the same C library, so **glibc can be developed, built, and versioned separately from GCC**. However, glibc is tightly coupled to the operating system and kernel interfaces, and nearly every userspace program depends on it. **Building your own glibc is common; replacing the system's glibc is dangerous** because core components such as the dynamic loader, shell, package manager, and init system rely on ABI compatibility provided by that specific glibc installation.
 > **libstdc++** and **libc++** live at the C++ ABI layer, where they **depend on compiler-specific details** such as exception handling, RTTI, name mangling, vtable layouts, and support for new language features. As a result, they are much more closely tied to GCC or Clang than glibc is. LLVM improves modularity by separating libc++, libc++abi, and libunwind into distinct projects, but they still must match the compiler's C++ ABI expectations.
 
+```
+          Compiler / Language Layer
+    +-----------------------------------+
+    | GCC                    Clang      |
+    +-----------------------------------+
+              |                 |
+              v                 v
+
+          C++ ABI (compiler-coupled)
+    +-----------------------------------+
+    | libstdc++      libc++             |
+    |                libc++abi          |
+    |                libunwind          |
+    +-----------------------------------+
+                    |
+              C++ ABI rules
+                    |
+    -------------------------------------
+                    |
+               Stable C ABI
+                    |
+    +-----------------------------------+
+    | glibc        musl      LLVM libc  |
+    +-----------------------------------+
+                    |
+           Linux kernel / OS
+                    |
+
+       (Almost every userspace program)
+
+    bash  systemd  ssh  python  gcc  ...
+                    |
+                  glibc
+```
+
+## Rule of thumb:
+* **C libraries (glibc, musl, LLVM libc)** are primarily tied to the OS and kernel ABI, not a particular compiler.
+* **C++ standard libraries (libstdc++, libc++)** are primarily tied to the compiler's C++ ABI.
+
+You can safely install and test multiple glibc versions side-by-side, but replacing the system glibc can break the entire userspace. Replacing libstdc++ is usually much less catastrophic because the operating system itself generally does not depend on it for basic operation.
+
 **Reference:** [GCC Installation Guide](https://gcc.gnu.org/install/)
 
 ---
