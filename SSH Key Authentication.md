@@ -19,7 +19,7 @@ SSH can log you in with a password, but this tutorial uses a key pair instead. N
 
 An SSH login uses two separate key pairs: **your user key**, which proves you to the server, and **the server's host key**, which proves the server to you.
 
-#### 2.1 Public and private keys
+### 2.1 Public and private keys
 
 A key pair is two linked files created together by `ssh-keygen`. The **private key** can produce signatures. The **public key** can only check them.
 
