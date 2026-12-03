@@ -5,7 +5,7 @@ Dec 2, 2026 · @Santosh S Malagi
 
 This tutorial sets up key-based SSH from a Windows PC running VS Code Remote-SSH to a hosted Linux VM. The examples use the alias `myvm`, the user `youruser` and the address `203.0.113.10`; replace them with your own.
 
-## What SSH is and why you need it
+## 1. What SSH is and why you need it
 
 SSH (Secure Shell) is the standard way to log in to and work on a computer somewhere else, over a network you don't trust. It encrypts everything between your PC and the server: commands, output, file transfers and logins.
 
@@ -15,23 +15,23 @@ You need it whenever the computer you work on is remote: a hosted VM, a cloud se
 
 SSH can log you in with a password, but this tutorial uses a key pair instead. Nothing guessable crosses the network, password-guessing attacks stop working once passwords are switched off, and you connect without typing a password each time.
 
-## Key concepts
+## 2. Key concepts
 
 An SSH login uses two separate key pairs: **your user key**, which proves you to the server, and **the server's host key**, which proves the server to you.
 
-### Public and private keys
+### 2.1 Public and private keys
 
 A key pair is two linked files created together by `ssh-keygen`. The **private key** can produce signatures. The **public key** can only check them.
 
 Nobody can work out the private key from the public key, so the public key is safe to share. The private key stays on your PC and never goes anywhere else. Whoever holds a copy of it can log in as you.
 
-### Passphrase
+### 2.2 Passphrase
 
 A passphrase encrypts the private key file on disk. If someone copies the file, it is useless to them without the passphrase.
 
 The passphrase never goes to the server; it only unlocks the key on your PC. The Windows `ssh-agent` can hold the unlocked key, so you type the passphrase once instead of on every connection.
 
-### `~/.ssh/authorized_keys` (on the server)
+### 2.3 `~/.ssh/authorized_keys` (on the server)
 
 `authorized_keys` is a plain text file in the home folder of the Linux account you log in as. Each line is one public key that is allowed to log in to that account:
 
@@ -43,7 +43,7 @@ A line has three parts: the key type, the key itself, and a comment (the `-C` te
 
 The server ignores the file if its permissions are too loose. `~/.ssh` must be `700`, `authorized_keys` must be `600`, and both must be owned by that user.
 
-### Host key and `known_hosts`
+### 2.4 Host key and `known_hosts`
 
 The server has its own key pair, the **host key**. The VM generates it automatically on first boot and keeps it under `/etc/ssh/`.
 
@@ -53,13 +53,13 @@ On your first connection, SSH saves the host's public key in `known_hosts` on yo
 
 Don't mix up the two public keys. The one **you put on** the server, in `authorized_keys`, is yours and identifies you. The host key is the server's and identifies the server.
 
-### SSH config on the client
+### 2.5 SSH config on the client
 
 `C:\Users\<you>\.ssh\config` is a text file on your PC with named `Host` entries. Each entry bundles an address, a username, a port and a key file under a short alias.
 
 With it, `ssh myvm` connects without any extra options, and VS Code Remote-SSH lists `myvm` as a host you can pick. Part 3 of the setup explains each setting.
 
-## Where each file lives
+## 3. Where each file lives
 
 Each machine keeps its own private key and a copy of the other side's public key. No private key ever crosses the network.
 
@@ -105,7 +105,7 @@ flowchart LR
 
 Dotted lines join the two halves of a key pair. Solid lines show a public key copied to the other machine, or the config pointing at the key it uses.
 
-## Setting up the connection
+## 4. Setting up the connection
 
 The setup has four parts, and only part 2 touches the VM. Every command block is labelled with where it runs: **🪟 WINDOWS** (PowerShell on your PC), **🐧 LINUX VM** (bash on the server) or **🧩 VS CODE**.
 
@@ -225,7 +225,7 @@ ssh-keygen -lf /etc/ssh/ssh_host_ed25519_key.pub
 4. Wait while VS Code installs its server into `~/.vscode-server` on the VM; this happens on the first connection only.
 5. Use **File > Open Folder** to open a folder on the VM.
 
-## What happens when you connect
+## 5. What happens when you connect
 
 Every connection runs two checks in order. First the server proves who it is with its host key; then you prove who you are with your key pair.
 
@@ -289,7 +289,7 @@ A common misconception is that the server compares your signature with a stored 
 - **The signed data changes every time.** It includes an identifier from this connection's key exchange that both sides know, so each login's signature is different and a recorded one can't be replayed.
 - **Only the signature crosses the network.** The private key and the passphrase never leave your PC.
 
-## Troubleshooting and hardening
+## 6. Troubleshooting and hardening
 
 Most failures come down to file permissions, the wrong `User`, or a closed port 22. Run `ssh -v myvm` on Windows first; its output names the problem.
 
