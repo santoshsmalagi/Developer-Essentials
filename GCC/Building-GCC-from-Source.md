@@ -4,9 +4,8 @@ This tutorial walks through compiling the GNU Compiler Collection (GCC) from sou
 
 > [!CAUTION]
 > ## ⚠️ Building libstdc++ separately from the rest of GCC is not supported!!!
-> glibc is a separate project (sourceware.org/glibc) with its own configure and make, and it doesn't need GCC's source tree.
-> libstdc++ lives inside the GCC source tree (in `libstdc++-v3/`) and is built automatically whenever the C++ front end is enabled. If you need a newer libstdc++, the way to get it is to build GCC. **libstdc++ can't be built without GCC because it's tied to the compiler (for e.g. GCC has libstdc++ and LLVM has libc++)**. It implements exceptions, runtime type information and operator new, its headers use compiler built-ins, and new C++ features arrive in the compiler and library together.
-> glibc is tied to the kernel and the OS instead. **What you can't safely do is replace the system's glibc.**
+> **glibc (or LLVM libc)** lives at the C ABI layer, which is stable enough that different compilers can target it independently. As long as a compiler follows the platform ABI, it can use the same C library, so **glibc can be developed, built, and versioned separately from GCC**. However, glibc is tightly coupled to the operating system and kernel interfaces, and nearly every userspace program depends on it. **Building your own glibc is common; replacing the system's glibc is dangerous** because core components such as the dynamic loader, shell, package manager, and init system rely on ABI compatibility provided by that specific glibc installation.
+> **libstdc++** and **libc++** live at the C++ ABI layer, where they **depend on compiler-specific details** such as exception handling, RTTI, name mangling, vtable layouts, and support for new language features. As a result, they are much more closely tied to GCC or Clang than glibc is. LLVM improves modularity by separating libc++, libc++abi, and libunwind into distinct projects, but they still must match the compiler's C++ ABI expectations.
 
 **Reference:** [GCC Installation Guide](https://gcc.gnu.org/install/)
 
