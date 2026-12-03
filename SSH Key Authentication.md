@@ -261,7 +261,7 @@ Check 2, step by step:
 3. Your PC uses the private key to sign a piece of data that is unique to this connection.
 4. The server checks that signature with the public key it has on file. A valid signature means the other end holds the matching private key, so you're let in.
 
-### A new signature on every connection
+### 5.1 A new signature on every connection
 
 > **Every time you connect, your PC signs fresh data with your private key, and the server verifies that signature with your public key.** Nothing from an earlier login is reused.
 
@@ -302,7 +302,7 @@ Most failures come down to file permissions, the wrong `User`, or a closed port 
 | "REMOTE HOST IDENTIFICATION HAS CHANGED" | 🪟 Windows | Only if you rebuilt the VM: `ssh-keygen -R 203.0.113.10`, then connect again. Otherwise stop and investigate |
 | VS Code hangs on "Setting up SSH host" | 🧩 VS Code, 🐧 Linux VM | Set `"remote.SSH.showLoginTerminal": true` to see prompts; delete `~/.vscode-server` on the VM and retry |
 
-### Type the passphrase once
+### 6.1 Type the passphrase once
 
 **🪟 WINDOWS** (admin PowerShell, one time)
 
@@ -319,7 +319,7 @@ ssh-add $env:USERPROFILE\.ssh\myvm_ed25519
 
 The Windows agent keeps the key across reboots, so VS Code stops asking for the passphrase.
 
-### Turn off password logins
+### 6.2 Turn off password logins
 
 Do this only after key login works. Keep your current session open and test from a new window before you close it.
 
