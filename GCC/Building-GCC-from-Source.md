@@ -40,6 +40,11 @@ This tutorial walks through compiling the GNU Compiler Collection (GCC) from sou
     bash  systemd  ssh  python  gcc  ...
                     |
                   glibc
+
+Typical combinations:
+  GCC   + glibc + libstdc++
+  Clang + glibc + libc++
+  Clang + LLVM libc + libc++
 ```
 
 ## Rule of thumb:
